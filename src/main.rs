@@ -32,19 +32,19 @@ fn main() {
                 (Some(_), false) => format!("{t}\n🔴 Server is DOWN"),
             };
             println!("> {}", msg.replace('\n', " | "));
-            if !token.is_empty() && !c.uid.is_empty() { notify(&token, &c.uid, &msg); }
+            if !token.is_empty() { notify(&token, &msg); }
         }
         was_up = Some(up);
         thread::sleep(Duration::from_secs(if up { c.up } else { c.down } * 60));
     }
 }
 
-fn notify(token: &str, uid: &str, msg: &str) {
-    let body = serde_json::json!({"to":uid,"messages":[{"type":"text","text":msg}]});
-    match ureq::post("https://api.line.me/v2/bot/message/push")
+fn notify(token: &str, msg: &str) {
+    let body = serde_json::json!({"messages":[{"type":"text","text":msg}]});
+    match ureq::post("https://api.line.me/v2/bot/message/broadcast")
         .set("Authorization", &format!("Bearer {token}"))
         .send_json(body) {
-        Ok(_)  => println!("[{}] LINE sent OK", now()),
+        Ok(_)  => println!("[{}] LINE broadcast OK", now()),
         Err(e) => println!("[{}] LINE error: {e}", now()),
     }
 }
